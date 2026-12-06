@@ -18,9 +18,10 @@ alias ss='git status'
 alias sd='git diff'
 
 # gen utilities
-alias ll='ls -alF'
-alias la='ls -A'
-alias l='ls -CF'
+alias ll='ls -alFthr --color=auto'
+alias la='ls -AFthr --color=auto'
+alias l='ls -CFthr --color=auto'
+alias ls='ls -p --color=auto'
 alias dots='cd $DOTFILES'
 alias beep="echo -ne '\007'"
 
