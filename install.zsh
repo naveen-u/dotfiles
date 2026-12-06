@@ -23,7 +23,7 @@ fi
 
 for module in $DOTFILES_DIR/*/; do
     modulename=$module:t
-    stow -d $DOTFILES_DIR -t $HOME --adopt -v $modulename
+    stow --dotfiles -d $DOTFILES_DIR -t $HOME --adopt -v $modulename
 done
 
 # Check if there is any git diff indicating a pre-existing file in $HOME and prompt overwrite
