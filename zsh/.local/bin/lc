@@ -1,26 +1,78 @@
-#!/usr/bin/env zsh
+#!/usr/bin/env bash
 
 # Convenience script to get the name of the solution file given the leetcode
-# quesiton URL and an optional file extension (defaults to .py).
+# (or neetcode) quesiton URL and an optional file extension (defaults to cpp).
 #
 # For example:
 #   $   lc https://leetcode.com/problems/fizz-buzz
 #       fizz_buzz_412.cpp
+#   $   lc -e py https://leetcode.com/problems/fizz-buzz
+#       fizz_buzz_412.py
+#   $   lc https://neetcode.io/problems/anagram-groups
+#       anagram_groups.cpp
 
-function lcname() {
-    echo ${${(s:/:)1}[4]}
+
+LEETCODE="leetcode.com"
+NEETCODE="neetcode.io"
+
+ext="cpp"
+verbose=false
+
+while getopts ":vs:e:" opt; do
+    case "$opt" in
+        v)
+            verbose=true
+            ;;
+        e)
+            ext="$OPTARG"
+            ;;
+        \?)
+            echo "Invalid option: -$OPTARG" >&2
+            exit 1
+            ;;
+        :)
+            echo "Option -$OPTARG requires an argument." >&2
+            exit 1
+            ;;
+    esac
+done
+
+shift $((OPTIND - 1))
+
+url=$1
+
+if [[ "$url" == *"$LEETCODE"* ]]; then
+    id_cmd="lcid"
+    out_cmd="lc_out"
+elif [[ "$url" == *"$NEETCODE"* ]]; then
+    id_cmd=":"
+    out_cmd="nc_out"
+else
+    echo "Invalid URL: $1" >&2
+    exit 1
+fi
+
+get_name() {
+    IFS='/' read -ra arr <<< "$1"; echo "${arr[4]}"
 }
 
-function lcid() {
+lcid() {
     curl -s 'https://leetcode.com/graphql/' \
         -H 'content-type: application/json' \
         -H 'cookie: csrftoken=foo' \
         -H 'referer: '"$1" \
         -H 'x-csrftoken: foo' \
-        --data-raw $'{"query":" query questionTitle($titleSlug: String!) {question(titleSlug: $titleSlug) { questionFrontendId }}","variables":{"titleSlug":"'$(lcname $1)'"},"operationName":"questionTitle"}' | jq -r .data.question.questionFrontendId
+        --data-raw $'{"query":" query questionTitle($titleSlug: String!) {question(titleSlug: $titleSlug) { questionFrontendId }}","variables":{"titleSlug":"'$(get_name $1)'"},"operationName":"questionTitle"}' | jq -r .data.question.questionFrontendId
 }
 
-name=$(lcname $1)
-num=$(lcid $1)
-ext=${2:-py}
-echo "$name-$num.$ext" | sed s/-/_/g
+lc_out() {
+    echo "$name-$num.$ext" | sed s/-/_/g
+}
+
+nc_out() {
+    echo "$name.$ext" | sed s/-/_/g
+}
+
+name=$(get_name $1)
+num=$($id_cmd $1)
+$out_cmd
