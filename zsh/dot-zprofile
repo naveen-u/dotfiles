@@ -4,8 +4,10 @@ fi
 
 export XDG_DATA_DIRS="$HOME/.local/share:$XDG_DATA_DIRS"
 
-if [[ $(tty) = /dev/tty1 ]]; then
-    exec ~/.local/bin/start-sway --unsupported-gpu
-elif [[ $(tty) = /dev/tty2 ]]; then
-    exec ~/.local/bin/start-plasma
+if [[ -z $WAYLAND_DISPLAY && -z $DISPLAY && -z $TMUX ]]; then
+    if [[ $XDG_VTNR = 1 ]]; then
+        exec ~/.local/bin/start-sway --unsupported-gpu
+    elif [[ $XDG_VTNR = 2 ]]; then
+        exec ~/.local/bin/start-plasma
+    fi
 fi
